@@ -15,14 +15,84 @@
 
             // 5 sor, 7 oszlop
             // Hányféleképpen juthatunk a bal felsőből a jobb alsó sarokba (J, L)
-            Console.WriteLine($"Paths(5, 7) = {Paths(5, 7)}");
+            //Console.WriteLine($"Paths(5, 7) = {Paths(5, 7)}");
 
-            Console.WriteLine($"Bin(10, 4) = {Bin(10, 4)}");
+            //Console.WriteLine($"Bin(10, 4) = {Bin(10, 4)}");
 
+            // Bal felső sarokból jobb alsóba akarunk jutni.
+            // Cél: minimális költségű utat használni
             List<List<int>> costs = [[1, 3, 2, 8],
                                      [4, 2, 1, 3],
                                      [2, 5, 2, 1],
                                      [6, 2, 4, 1]];
+            MinPaths(costs);
+        }
+
+        // opt[i, j]: az (i, j) pontba mi az optimális (legolcsóbb) útvonal?
+        private static void MinPaths(List<List<int>> costs)
+        {
+            int n = costs.Count;
+            int k = costs[0].Count;
+            int[,] opt = new int[n, k];
+            char[,] d = new char[n, k];
+
+            // Bal felső sarok
+            opt[0, 0] = costs[0][0];
+            d[0, 0] = '-';
+
+            // 1. oszlop
+            for (int i = 1; i < n; i++)
+            {
+                opt[i, 0] = opt[i - 1, 0] + costs[i][0];
+                d[i, 0] = 'T';
+            }
+
+            // 1. sor
+            for (int j = 1; j < k; j++)
+            {
+                opt[0, j] = opt[0, j - 1] + costs[0][j];
+                d[0, j] = 'L';
+            }
+
+            // Táblázat feltöltése
+            for (int i = 1; i < n; i++)
+            {
+                for (int j = 1; j < k; j++)
+                {
+                    int left = opt[i, j - 1];
+                    int top = opt[i - 1, j];
+                    if (left < top)
+                    {
+                        opt[i, j] = left + costs[i][j];
+                        d[i, j] = 'L';
+                    }
+                    else
+                    {
+                        opt[i, j] = top + costs[i][j];
+                        d[i, j] = 'T';
+                    }
+                    //opt[i, j] = Math.Min(left, top) + costs[i][j];
+                }
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j < k; j++)
+                {
+                    Console.Write(opt[i, j].ToString().PadLeft(4, ' '));
+                }
+                Console.WriteLine();
+            }
+            Console.WriteLine();
+
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j < k; j++)
+                {
+                    Console.Write(d[i, j].ToString().PadLeft(4, ' '));
+                }
+                Console.WriteLine();
+            }
         }
 
         // Bin(n, k): n alatt k
