@@ -5,10 +5,10 @@ namespace Kincs
     {
         static void Main(string[] args)
         {
-            List<List<int>> board = File.ReadLines("../../../Forrás/be1.txt").Skip(1).Select(r => r.Split(" ").Select(int.Parse).ToList()).ToList();
+            List<List<int>> board = File.ReadLines("../../../Forrás/be2.txt").Skip(1).Select(r => r.Split(" ").Select(int.Parse).ToList()).ToList();
             //int[,] matrix = new int[5, 7];
             //int[][] m = File.ReadLines("../../../Forrás/be1.txt").Skip(1).Select(r => r.Split(" ").Select(int.Parse).ToArray()).ToArray();
-            Console.WriteLine(string.Join("\n", board.Select(r => string.Join(" ", r))));
+            //Console.WriteLine(string.Join("\n", board.Select(r => string.Join(" ", r))));
             Console.WriteLine();
             Treasure(board);
         }
@@ -50,14 +50,45 @@ namespace Kincs
                 }
             }
 
-            for (int i = 0; i < n; i++)
+            //for (int i = 0; i < n; i++)
+            //{
+            //    for (int j = 0; j < m; j++)
+            //    {
+            //        Console.Write(opt[i, j] + " ");
+            //    }
+            //    Console.WriteLine();
+            //}
+            Console.WriteLine(opt[n-1, m-1]);
+
+            // Útvonal visszakeresése
+            int r = n - 1; // jobb alsó sarokból indulunk
+            int c = m - 1;
+            Stack<char> stack = [];
+            while (!(r == 0 && c == 0)) // bal felső sarokba megyünk
             {
-                for (int j = 0; j < m; j++)
+                if (r == 0) // Már az 1. sorban vagyunk
                 {
-                    Console.Write(opt[i, j] + " ");
+                    stack.Push('J');
+                    c--;
                 }
-                Console.WriteLine();
+                else if (c == 0) // 1. oszlopban vagyunk
+                {
+                    stack.Push('L');
+                    r--;
+                }
+                else if (opt[r, c - 1] > opt[r - 1, c])
+                {
+                    stack.Push('J');
+                    c--;
+                }
+                else
+                {
+                    stack.Push('L');
+                    r--;
+                }
             }
+
+            Console.WriteLine(string.Join("", stack));
         }
     }
 }
